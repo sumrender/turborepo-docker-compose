@@ -8,9 +8,8 @@ FROM base AS prepare
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 # Set working directory
 WORKDIR /app
-RUN yarn global add turbo
 COPY . .
-RUN turbo prune api --docker
+RUN npx --yes turbo@2.7.2 prune api --docker
 
 # Add lockfile and package.json's of isolated subworkspace
 FROM base AS builder
@@ -30,7 +29,7 @@ COPY --from=prepare /app/out/full/ .
 # ARG TURBO_TOKEN
 # ENV TURBO_TOKEN=$TURBO_TOKEN
 
-RUN yarn turbo build
+RUN npx --yes turbo@2.7.2 run build
 
 FROM node:${NODE_VERSION}-alpine AS runner
 WORKDIR /app

@@ -10,10 +10,9 @@ WORKDIR /app
 
 # ---
 FROM base AS prepare
-RUN yarn global add turbo
 COPY . .
 # Add lockfile and package.json's of isolated subworkspace
-RUN turbo prune web --docker
+RUN npx --yes turbo@2.7.2 prune web --docker
 
 # ---
 FROM base AS builder
@@ -30,7 +29,7 @@ COPY --from=prepare /app/out/full/ .
 # ARG TURBO_TOKEN
 # ENV TURBO_TOKEN=$TURBO_TOKEN
 
-RUN yarn turbo build
+RUN npx --yes turbo@2.7.2 run build
 
 # ---
 FROM node:${NODE_VERSION}-alpine AS runner
